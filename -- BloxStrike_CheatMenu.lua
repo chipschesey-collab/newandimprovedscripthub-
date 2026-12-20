@@ -289,8 +289,10 @@ sidebar.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
 sidebar.BorderSizePixel = 0
 sidebar.Parent = main
 
--- THE FIX: sidebar needs a UIListLayout or all tab buttons stack at 0,0.
+-- THE FIX: UIListLayout defaults to Horizontal. Every layout in this file
+-- needs FillDirection = Vertical or the children stack sideways and clip.
 local sidebarLayout = Instance.new("UIListLayout")
+sidebarLayout.FillDirection = Enum.FillDirection.Vertical
 sidebarLayout.Padding = UDim.new(0, 2)
 sidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
 sidebarLayout.Parent = sidebar
@@ -358,6 +360,7 @@ local function createTab(name)
     panel.Parent = content
 
     local layout = Instance.new("UIListLayout")
+    layout.FillDirection = Enum.FillDirection.Vertical
     layout.Padding = UDim.new(0, 4)
     layout.SortOrder = Enum.SortOrder.LayoutOrder
     layout.Parent = panel
@@ -956,10 +959,6 @@ tabs[1].panel.Visible = true
 -- ============================================================
 -- MOUSE UNLOCK WATCHDOG
 -- ============================================================
--- BloxStrike runs its own loop that re-sets MouseBehavior to LockCenter
--- every frame. A one-shot unlock gets overwritten immediately. While the
--- menu is visible we force Default every frame; the moment the menu
--- closes, we stop fighting and the game takes the mouse back for gameplay.
 RunService.RenderStepped:Connect(function()
     if main.Visible then
         if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
