@@ -1,7 +1,6 @@
 -- BloxStrike_CheatMenu.lua
 -- Full cheat menu for BloxStrike.
--- Tabs: Aiming / Visuals / Movement / Misc
--- F1 toggles menu. RightShift unlocks mouse.
+-- F1 toggles menu. Menu unlocks mouse while open. RightShift one-shot unlock.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -249,7 +248,7 @@ titleBar.BorderSizePixel = 0
 titleBar.Parent = main
 
 local titleText = Instance.new("TextLabel")
-titleText.Size = UDim2.new(1, -40, 1, 0)
+titleText.Size = UDim2.new(1, -100, 1, 0)
 titleText.Position = UDim2.new(0, 12, 0, 0)
 titleText.BackgroundTransparency = 1
 titleText.Text = "BLOXSTRIKE // MENU"
@@ -258,6 +257,17 @@ titleText.TextSize = 12
 titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
 titleText.TextXAlignment = Enum.TextXAlignment.Left
 titleText.Parent = titleBar
+
+local titleHint = Instance.new("TextLabel")
+titleHint.Size = UDim2.new(0, 60, 1, 0)
+titleHint.Position = UDim2.new(1, -92, 0, 0)
+titleHint.BackgroundTransparency = 1
+titleHint.Text = "F1"
+titleHint.Font = Enum.Font.Gotham
+titleHint.TextSize = 10
+titleHint.TextColor3 = Color3.fromRGB(120, 120, 120)
+titleHint.TextXAlignment = Enum.TextXAlignment.Right
+titleHint.Parent = titleBar
 
 local closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.new(0, 32, 0, 32)
@@ -278,6 +288,12 @@ sidebar.Position = UDim2.new(0, 0, 0, 32)
 sidebar.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
 sidebar.BorderSizePixel = 0
 sidebar.Parent = main
+
+-- THE FIX: sidebar needs a UIListLayout or all tab buttons stack at 0,0.
+local sidebarLayout = Instance.new("UIListLayout")
+sidebarLayout.Padding = UDim.new(0, 2)
+sidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+sidebarLayout.Parent = sidebar
 
 local content = Instance.new("Frame")
 content.Size = UDim2.new(1, -150, 1, -32)
@@ -739,7 +755,7 @@ end
 task.spawn(installSilentAim)
 
 -- ============================================================
--- FRAME LOOP (aimbot, ragebot, legitbot, triggerbot, ESP)
+-- FRAME LOOP
 -- ============================================================
 local lastTriggerFire = 0
 
@@ -925,7 +941,7 @@ local unlockLabel = Instance.new("TextLabel")
 unlockLabel.Size = UDim2.new(1, -20, 1, 0)
 unlockLabel.Position = UDim2.new(0, 12, 0, 0)
 unlockLabel.BackgroundTransparency = 1
-unlockLabel.Text = "Mouse Unlock: RightShift"
+unlockLabel.Text = "Mouse Unlock: RightShift (or F1 menu open)"
 unlockLabel.Font = Enum.Font.Gotham
 unlockLabel.TextSize = 12
 unlockLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
@@ -938,7 +954,29 @@ tabs[1].btn.TextColor3 = Color3.fromRGB(255, 255, 255)
 tabs[1].panel.Visible = true
 
 -- ============================================================
--- MENU TOGGLE + MOUSE UNLOCK
+-- MOUSE UNLOCK WATCHDOG
+-- ============================================================
+-- BloxStrike runs its own loop that re-sets MouseBehavior to LockCenter
+-- every frame. A one-shot unlock gets overwritten immediately. While the
+-- menu is visible we force Default every frame; the moment the menu
+-- closes, we stop fighting and the game takes the mouse back for gameplay.
+RunService.RenderStepped:Connect(function()
+    if main.Visible then
+        if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
+            pcall(function()
+                UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+            end)
+        end
+        if not UserInputService.MouseIconEnabled then
+            pcall(function()
+                UserInputService.MouseIconEnabled = true
+            end)
+        end
+    end
+end)
+
+-- ============================================================
+-- MENU TOGGLE + RIGHT-SHIFT UNLOCK
 -- ============================================================
 UserInputService.InputBegan:Connect(function(input, gpe)
     if gpe then return end
